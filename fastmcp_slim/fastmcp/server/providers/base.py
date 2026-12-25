@@ -762,7 +762,7 @@ class Provider:
                 keys=keys,
                 version=version,
                 components=set(components) if components else None,
-                tags=set(tags) if tags else None,
+                tags=set(tags) if tags is not None else None,
             )
         )
 
@@ -802,7 +802,7 @@ class Provider:
                 keys=keys,
                 version=version,
                 components=set(components) if components else None,
-                tags=set(tags) if tags else None,
+                tags=set(tags) if tags is not None else None,
             )
         )
         return self

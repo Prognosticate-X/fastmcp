@@ -355,8 +355,8 @@ class ComponentMachine(RuleBasedStateMachine):
             for o in (OWNERS if owner == "parent" else ["child"])
             for i in IDENTS[kind_for_names]
         ]
-        names = data.draw(st.none() | st.frozensets(st.sampled_from(pool), min_size=1))
-        tags = data.draw(st.none() | st.frozensets(st.sampled_from(TAGS), min_size=1))
+        names = data.draw(st.none() | st.frozensets(st.sampled_from(pool)))
+        tags = data.draw(st.none() | st.frozensets(st.sampled_from(TAGS)))
         kinds = data.draw(st.none() | st.frozensets(st.sampled_from(KINDS), min_size=1))
         if names is None and tags is None and kinds is None:
             names = frozenset(pool[:1])
@@ -369,8 +369,8 @@ class ComponentMachine(RuleBasedStateMachine):
             components.add("resource")
         call = server.enable if enable else server.disable
         kwargs: dict[str, Any] = dict(
-            names=set(names) if names else None,
-            tags=set(tags) if tags else None,
+            names=set(names) if names is not None else None,
+            tags=set(tags) if tags is not None else None,
             components=components,
         )
         if only:
