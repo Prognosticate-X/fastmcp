@@ -488,12 +488,27 @@ class TestFile:
             ("markdown", "text/markdown"),
             ("txt", "text/plain"),
             ("pdf", "application/pdf"),
+            ("css", "text/css"),
+            ("svg", "image/svg+xml"),
         ],
     )
     def test_mime_type_from_format(self, fmt, mime_type):
-        """Text format aliases map to their canonical text/* MIME types."""
+        """Format extensions map to their canonical MIME types."""
         file = File(data=b"a,b", format=fmt)
         assert file._mime_type == mime_type
+
+    @pytest.mark.parametrize("ext", ["docx", "xlsx", "css", "js", "svg", "pdf", "csv"])
+    def test_mime_type_from_format_matches_path(self, tmp_path, ext: str):
+        """File(data=..., format=ext) resolves the same MIME type as File(path=...)."""
+        path = tmp_path / f"report.{ext}"
+        path.write_bytes(b"content")
+        from_data = File(data=b"content", format=ext, name="report")
+        from_path = File(path=path)
+        assert (
+            from_data.to_resource_content().resource.mime_type
+            == from_path.to_resource_content().resource.mime_type
+        )
+        assert from_data._mime_type != f"application/{ext}" or ext == "pdf"
 
     def test_text_format_is_sent_as_text(self):
         """A text/* format is embedded as text, not a base64 blob."""

@@ -543,7 +543,12 @@ class File:
 
         if self._format:
             fmt = self._format.lower()
-            return mapping.get(fmt, f"application/{fmt}")
+            if fmt in mapping:
+                return mapping[fmt]
+            mime_type, _ = mimetypes.guess_type(f"file.{fmt}")
+            if mime_type:
+                return mime_type
+            return f"application/{fmt}"
 
         if self.path:
             mime_type, _ = mimetypes.guess_type(self.path)
